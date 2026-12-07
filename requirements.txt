@@ -1,4 +1,3 @@
-pyrogram
-tgcrypto
-https://github.com/soebb/pyppdf/archive/master.zip
-pyppeteer
+pyrogram>=2.0.106
+tgcrypto>=1.2.5
+git+https://github.com/Soebb/pyppdf.git@modernize-playwright
