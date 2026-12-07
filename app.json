@@ -1,25 +1,25 @@
 {
-    "name": "web2pdf-bot",
-    "env": {
-        "BOT_TOKEN": {
-            "description": "Your bot token",
-            "value": ""
-        },
-        "API_HASH": {
-            "description": "Your telegram api hash",
-            "value": ""
-        },
-        "API_ID": {
-            "description": "Your telegram app id",
-            "value": ""
-        }
+  "name": "web2pdf-bot",
+  "env": {
+    "BOT_TOKEN": {
+      "description": "Telegram bot token from @BotFather",
+      "value": ""
     },
-    "buildpacks": [
-        {
-            "url": "https://github.com/heroku/heroku-buildpack-google-chrome"
-        },
-        {
-            "url": "heroku/python"
-        }
-    ]
+    "API_HASH": {
+      "description": "Telegram API hash from my.telegram.org",
+      "value": ""
+    },
+    "API_ID": {
+      "description": "Telegram API ID from my.telegram.org",
+      "value": ""
+    },
+    "PLAYWRIGHT_BROWSERS_PATH": {
+      "description": "Install and load Playwright browsers from the application directory",
+      "value": "0"
+    }
+  },
+  "buildpacks": [
+    { "url": "https://github.com/heroku/heroku-buildpack-apt" },
+    { "url": "heroku/python" }
+  ]
 }
