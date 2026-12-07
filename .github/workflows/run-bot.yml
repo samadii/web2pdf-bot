@@ -6,7 +6,7 @@ on:
       duration_minutes:
         description: "How long should the bot run? (1–300 minutes)"
         required: true
-        default: "60"
+        default: 60
         type: number
 
 jobs:
@@ -36,6 +36,11 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           BOT_DURATION: ${{ inputs.duration_minutes }}
         run: |
+          if ! [[ "$BOT_DURATION" =~ ^[0-9]+$ ]] || [ "$BOT_DURATION" -lt 1 ] || [ "$BOT_DURATION" -gt 300 ]; then
+            echo "Duration must be between 1 and 300 minutes."
+            exit 1
+          fi
+
           rm -f *.session *.session-journal
 
           if timeout --signal=SIGINT --kill-after=30s "${BOT_DURATION}m" python -u main.py; then
