@@ -89,3 +89,6 @@ async def webtopdf(_, message):
     except Exception:
         LOGGER.exception("Unexpected error while processing %s", parsed.hostname)
         await status.edit_text("Something went wrong while creating or sending the PDF.")
+
+if __name__ == "__main__":
+    Bot.run()
