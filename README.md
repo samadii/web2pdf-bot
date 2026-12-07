@@ -4,7 +4,7 @@ A Telegram bot that converts public webpages into PDF documents using [PyWebPDF]
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11
 - Telegram bot token from [@BotFather](https://t.me/BotFather)
 - Telegram API ID and hash from [my.telegram.org](https://my.telegram.org)
 - Chromium and its Linux system dependencies (installed through Playwright)
@@ -33,6 +33,18 @@ On Windows, activate the virtual environment with `.venv\\Scripts\\activate`.
 ## Deployment
 
 The repository retains a worker-style `Procfile`. For Heroku-style buildpack deployments, the included `bin/post_compile` installs the Playwright Chromium browser during the build. The `Aptfile` provides the required system libraries. Ensure the deployment platform supports the Heroku buildpack interface and has enough slug/disk space for Chromium.
+
+## Testing with GitHub Actions
+
+Open the **Actions** tab, select **Run Web2PDF Bot**, and choose **Run workflow**. Set the desired test duration (1–300 minutes).
+
+Add these repository Actions secrets before running the workflow:
+
+- `BOT_TOKEN`
+- `API_ID`
+- `API_HASH`
+
+The workflow installs Python 3.11, the project dependencies, and Playwright Chromium, then starts the bot for the selected duration.
 
 ## Behavior
 
