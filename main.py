@@ -6,7 +6,7 @@ import os
 import re
 from urllib.parse import urlparse
 
-import pyppdf
+import pywebpdf
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -74,16 +74,16 @@ async def webtopdf(_, message):
     status = await message.reply_text("Processing…")
     try:
         async with CONVERSION_LIMIT:
-            pdf_bytes = await pyppdf.save_pdf(url=url, timeout=60)
+            pdf_bytes = await pywebpdf.save_pdf(url=url, timeout=60)
 
         filename = make_filename(url)
         document = io.BytesIO(pdf_bytes)
         document.name = filename
         await message.reply_document(document=document, file_name=filename)
         await status.delete()
-    except pyppdf.InvalidInputError as exc:
+    except pywebpdf.InvalidInputError as exc:
         await status.edit_text(f"Invalid input: {exc}")
-    except pyppdf.PyppdfError as exc:
+    except pywebpdf.PyWebPDFError as exc:
         LOGGER.info("PDF conversion failed for %s: %s", parsed.hostname, exc)
         await status.edit_text("The webpage could not be converted to PDF. It may be unavailable or timed out.")
     except Exception:

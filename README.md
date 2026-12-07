@@ -1,6 +1,6 @@
 # Web2PDF Bot
 
-A Telegram bot that converts public webpages into PDF documents using [pyppdf](https://github.com/Soebb/pyppdf), powered by Playwright and Chromium.
+A Telegram bot that converts public webpages into PDF documents using [PyWebPDF](https://github.com/Soebb/PyWebPDF), powered by Playwright and Chromium.
 
 ## Requirements
 
@@ -42,6 +42,6 @@ The repository retains a worker-style `Procfile`. For Heroku-style buildpack dep
 - Sends the PDF from memory, avoiding shared temporary filenames and leftover files.
 - Uses a URL-derived, sanitized, collision-resistant PDF filename.
 
-## pyppdf
+## PyWebPDF dependency
 
-The bot installs the `modernize-playwright` branch of `Soebb/pyppdf`. Update this pin to a release tag once the library migration has been tested and released.
+The bot installs the `modernize-playwright` branch of `Soebb/PyWebPDF`. Update this pin to a release tag once the library migration has been tested and released.
