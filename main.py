@@ -1,64 +1,91 @@
-import os, re
+import asyncio
+import hashlib
+import io
+import logging
+import os
+import re
+from urllib.parse import urlparse
+
 import pyppdf
-from pyppeteer.errors import PageError, NetworkError, TimeoutError
 from pyrogram import Client, filters
-from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 API_ID = os.environ.get("API_ID")
 API_HASH = os.environ.get("API_HASH")
 
+if not all((BOT_TOKEN, API_ID, API_HASH)):
+    raise RuntimeError("BOT_TOKEN, API_ID and API_HASH environment variables are required.")
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+LOGGER = logging.getLogger("web2pdf")
+CONVERSION_LIMIT = asyncio.Semaphore(2)
+
 Bot = Client(
     "Web2PDF-Bot",
-    bot_token = BOT_TOKEN,
-    api_id = API_ID,
-    api_hash = API_HASH
+    bot_token=BOT_TOKEN,
+    api_id=int(API_ID),
+    api_hash=API_HASH,
 )
 
 START_TXT = """
 Hi {}, I am web2pdf Bot.
 
-> `I can download webpages as PDF.`
+> `I can convert webpages to PDF.`
 
-Send any URL to get started.
+Send an HTTP or HTTPS URL to get started.
 """
 
 START_BTN = InlineKeyboardMarkup(
-        [[
-        InlineKeyboardButton('Source Code', url='https://github.com/samadii/web2pdf-bot'),
-        ]]
-    )
+    [[InlineKeyboardButton("Source Code", url="https://github.com/Soebb/web2pdf-bot")]]
+)
 
 
-@Bot.on_message(filters.command(["start"]))
-async def start(bot, update):
-    text = START_TXT.format(update.from_user.mention)
-    reply_markup = START_BTN
-    await update.reply_text(
-        text=text,
+def make_filename(url: str) -> str:
+    parsed = urlparse(url)
+    label = re.sub(r"[^a-zA-Z0-9._-]+", "-", f"{parsed.hostname or 'webpage'}-{parsed.path}")
+    label = label.strip(".-_")[:70] or "webpage"
+    suffix = hashlib.sha256(url.encode("utf-8")).hexdigest()[:10]
+    return f"{label}-{suffix}.pdf"
+
+
+@Bot.on_message(filters.private & filters.command(["start"]))
+async def start(_, message):
+    await message.reply_text(
+        START_TXT.format(message.from_user.mention),
         disable_web_page_preview=True,
-        reply_markup=reply_markup
+        reply_markup=START_BTN,
     )
 
 
-@Bot.on_message(filters.private & filters.text)
-async def webtopdf(_, m):
-    url = m.text
-    name = re.sub(r'^\w+://', '', url.lower())
-    name = name.replace('/', '-') + '.pdf'
-    msg = await m.reply("Processing..")
+@Bot.on_message(filters.private & filters.text & ~filters.command(["start"]))
+async def webtopdf(_, message):
+    url = message.text.strip()
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return await message.reply_text("Please send a valid HTTP or HTTPS URL.")
+
+    if len(url) > 2048:
+        return await message.reply_text("The URL is too long.")
+
+    status = await message.reply_text("Processing…")
     try:
-        await pyppdf.save_pdf(name, url)
-    except PageError:
-        return await msg.edit_text('URL could not be resolved.')
-    except TimeoutError:
-        return await msg.edit_text('Timeout.')
-    except NetworkError:
-        return await msg.edit_text('No access to the network.')
-    await m.reply_document(name)
-    await msg.delete()
-    os.remove(name)
+        async with CONVERSION_LIMIT:
+            pdf_bytes = await pyppdf.save_pdf(url=url, timeout=60)
 
-
-
-Bot.run()
+        filename = make_filename(url)
+        document = io.BytesIO(pdf_bytes)
+        document.name = filename
+        await message.reply_document(document=document, file_name=filename)
+        await status.delete()
+    except pyppdf.InvalidInputError as exc:
+        await status.edit_text(f"Invalid input: {exc}")
+    except pyppdf.PyppdfError as exc:
+        LOGGER.info("PDF conversion failed for %s: %s", parsed.hostname, exc)
+        await status.edit_text("The webpage could not be converted to PDF. It may be unavailable or timed out.")
+    except Exception:
+        LOGGER.exception("Unexpected error while processing %s", parsed.hostname)
+        await status.edit_text("Something went wrong while creating or sending the PDF.")
