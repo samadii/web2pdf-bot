@@ -2,12 +2,16 @@
 
 A Telegram bot that converts public webpages into PDF documents using [PyWebPDF](https://github.com/Soebb/PyWebPDF), powered by Playwright and Chromium.
 
+## Deploy to Heroku
+
+[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/samadii/web2pdf-bot)
+
+
 ## Requirements
 
-- Python 3.11
+- Python 3.10+
 - Telegram bot token from [@BotFather](https://t.me/BotFather)
 - Telegram API ID and hash from [my.telegram.org](https://my.telegram.org)
-- Chromium and its Linux system dependencies (installed through Playwright)
 
 ## Configuration
 
@@ -53,7 +57,3 @@ The workflow installs Python 3.11, the project dependencies, and Playwright Chro
 - Limits simultaneous conversions to two browser jobs.
 - Sends the PDF from memory, avoiding shared temporary filenames and leftover files.
 - Uses a URL-derived, sanitized, collision-resistant PDF filename.
-
-## PyWebPDF dependency
-
-The bot installs the `modernize-playwright` branch of `Soebb/PyWebPDF`. Update this pin to a release tag once the library migration has been tested and released.
